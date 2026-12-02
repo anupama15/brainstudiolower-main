@@ -1,0 +1,75 @@
+name: Site Management Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to test"
+        required: true
+        default: "lower"
+        type: choice
+        options:
+          - lower
+          - upper
+          - both
+
+jobs:
+  resolve-environments:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        run: |
+          if [ "${{ github.event.inputs.environment }}" = "both" ]; then
+            echo 'matrix=["lower","upper"]' >> $GITHUB_OUTPUT
+          else
+            echo 'matrix=["${{ github.event.inputs.environment }}"]' >> $GITHUB_OUTPUT
+          fi
+
+  site-management-test:
+    needs: resolve-environments
+    timeout-minutes: 90
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env: ${{ fromJson(needs.resolve-environments.outputs.matrix) }}
+    env:
+      TEST_ENV: ${{ matrix.env }}
+      CI: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Create auth directory
+        run: mkdir -p playwright/.auth
+
+      - name: Run Site Management tests
+        env:
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          LOWER_USERNAME: ${{ secrets.LOWER_USERNAME }}
+          LOWER_PASSWORD: ${{ secrets.LOWER_PASSWORD }}
+          UPPER_USERNAME: ${{ secrets.UPPER_USERNAME }}
+          UPPER_PASSWORD: ${{ secrets.UPPER_PASSWORD }}
+        run: npx playwright test tests/site-management/ --workers=1
+
+      - name: Upload test report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-management-test-report-${{ matrix.env }}
+          path: playwright-report/
+          retention-days: 7

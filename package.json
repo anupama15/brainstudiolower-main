@@ -1,0 +1,25 @@
+{
+  "name": "brainstudiolower",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:lower": "cross-env TEST_ENV=lower playwright test",
+    "test:upper": "cross-env TEST_ENV=upper playwright test",
+    "test:lower:search": "cross-env TEST_ENV=lower playwright test collections-and-areas-area-search",
+    "test:upper:search": "cross-env TEST_ENV=upper playwright test collections-and-areas-area-search",
+    "test:search": "cross-env TEST_ENV=lower playwright test collections-and-areas-area-search && cross-env TEST_ENV=upper playwright test collections-and-areas-area-search"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@types/node": "^25.9.1"
+  },
+  "dependencies": {
+    "cross-env": "^10.0.0",
+    "dotenv": "^17.4.2"
+  }
+}

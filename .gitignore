@@ -1,0 +1,26 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+*.jpeg
+/playwright/.cache/
+/playwright/.auth/
+playwright/.auth/
+playwright/.auth/*.json
+playwright/.auth/*.json
+auth*.json
+auth-error.png
+auth-error-upper.html
+auth-error-upper.png
+.playwright-mcp/
+.env.local
+.vscode/
+.claude/
+project-source/
+jira-export/
+qa-output/
+bug-reports/
+
+tests/tickets/
